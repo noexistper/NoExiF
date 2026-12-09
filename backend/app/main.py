@@ -1,6 +1,8 @@
 
 from fastapi import FastAPI
 
+from backend.app.routers.cases import router as cases_router
+
 app = FastAPI(
     title="NoExiF",
     description="AI-Powered Digital Forensics Officer",
@@ -22,3 +24,6 @@ async def health():
         "status": "healthy",
         "service": "NoExiF Backend"
     }
+
+# Investigation case management
+app.include_router(cases_router)

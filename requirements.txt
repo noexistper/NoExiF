@@ -3,3 +3,7 @@ uvicorn[standard]
 sqlalchemy
 python-multipart
 pydantic-settings
+
+# Testing
+pytest
+httpx

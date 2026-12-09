@@ -1,10 +1,17 @@
 
 import json
 import re
+import tempfile
 
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import (
+    APIRouter,
+    HTTPException,
+    UploadFile,
+    File,
+    Form,
+)
 from pydantic import BaseModel, Field
 
 from backend.app.case_manager import (
@@ -16,6 +23,10 @@ from backend.app.test_manager import (
     save_test_results,
 )
 from backend.app.report_manager import generate_final_report
+from backend.evidence.evidence_manager import (
+    acquire_evidence,
+    load_evidence_registry,
+)
 
 
 router = APIRouter(
@@ -23,9 +34,11 @@ router = APIRouter(
     tags=["Investigations"],
 )
 
-# Main case storage location.
+# Main case storage directory.
 # Can be overridden during automated testing.
 CASES_DIR = DEFAULT_CASES_DIR
+
+MAX_EVIDENCE_UPLOAD_SIZE = 100 * 1024 * 1024  # 100 MB
 
 
 # --------------------------------------------------
@@ -322,5 +335,159 @@ def api_generate_final_report(
     except (ValueError, FileNotFoundError) as error:
         raise HTTPException(
             status_code=400,
+            detail=str(error),
+        )
+
+
+# --------------------------------------------------
+# ACQUIRE EVIDENCE
+# --------------------------------------------------
+
+@router.post(
+    "/{case_number}/evidence",
+    status_code=201,
+)
+async def api_acquire_evidence(
+    case_number: str,
+    file: UploadFile = File(...),
+    description: str = Form(default=""),
+    investigator: str = Form(default="Unassigned"),
+):
+    """Upload evidence into an investigation case."""
+
+    case_dir = find_case_directory(case_number)
+
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Evidence filename is required.",
+        )
+
+    safe_filename = file.filename.replace("\\", "/").split("/")[-1]
+
+    if not safe_filename or safe_filename in {".", ".."}:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid evidence filename.",
+        )
+
+    try:
+        with tempfile.TemporaryDirectory(
+            prefix="noexif-upload-"
+        ) as temp_dir:
+
+            temporary_source = Path(temp_dir) / safe_filename
+            total_size = 0
+
+            with temporary_source.open("wb") as temporary_file:
+
+                while True:
+                    chunk = await file.read(1024 * 1024)
+
+                    if not chunk:
+                        break
+
+                    total_size += len(chunk)
+
+                    if total_size > MAX_EVIDENCE_UPLOAD_SIZE:
+                        raise HTTPException(
+                            status_code=413,
+                            detail="Evidence upload exceeds the 100 MB limit.",
+                        )
+
+                    temporary_file.write(chunk)
+
+            if total_size == 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Empty evidence files are not accepted.",
+                )
+
+            return acquire_evidence(
+                case_dir=case_dir,
+                source_path=temporary_source,
+                evidence_description=description,
+                investigator=investigator,
+                acquisition_source="Original source not provided; received through NoExiF API upload.",
+                acquisition_method="API_UPLOAD",
+            )
+
+    except HTTPException:
+        raise
+
+    except (ValueError, FileNotFoundError, OSError) as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+    finally:
+        await file.close()
+
+
+# --------------------------------------------------
+# LIST CASE EVIDENCE
+# --------------------------------------------------
+
+@router.get("/{case_number}/evidence")
+def api_list_evidence(case_number: str):
+    """List all registered evidence items in a case."""
+
+    case_dir = find_case_directory(case_number)
+    evidence_dir = case_dir / "Evidence"
+
+    try:
+        registry = load_evidence_registry(evidence_dir)
+
+        return {
+            "case_number": case_number,
+            "total": len(registry),
+            "evidence": registry,
+        }
+
+    except (ValueError, OSError) as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error),
+        )
+
+
+# --------------------------------------------------
+# GET INDIVIDUAL EVIDENCE
+# --------------------------------------------------
+
+@router.get(
+    "/{case_number}/evidence/{evidence_id}",
+)
+def api_get_evidence(
+    case_number: str,
+    evidence_id: str,
+):
+    """Retrieve metadata for an individual evidence item."""
+
+    case_dir = find_case_directory(case_number)
+    evidence_dir = case_dir / "Evidence"
+
+    if not re.fullmatch(r"EVD-[A-F0-9]{12}", evidence_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid evidence ID.",
+        )
+
+    try:
+        registry = load_evidence_registry(evidence_dir)
+
+        for evidence in registry:
+            if evidence.get("evidence_id") == evidence_id:
+                return evidence
+
+        raise HTTPException(
+            status_code=404,
+            detail="Evidence item not found.",
+        )
+
+    except (ValueError, OSError) as error:
+        raise HTTPException(
+            status_code=500,
             detail=str(error),
         )

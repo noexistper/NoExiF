@@ -1,0 +1,36 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Databases and logs
+*.db
+*.sqlite3
+*.log
+
+# Evidence - NEVER upload actual investigation evidence
+evidence/
+case_data/
+evidence_vault/
+
+# Large AI models and datasets
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+datasets/
+ai_models/checkpoints/
+
+# Temporary files
+temp/
+tmp/
+cache/

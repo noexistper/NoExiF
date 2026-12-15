@@ -3,7 +3,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from backend.app.case_manager import record_audit_event, make_slug
+from app.case_manager import record_audit_event, make_slug
 
 
 def create_test(

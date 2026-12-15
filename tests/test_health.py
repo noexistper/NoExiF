@@ -1,6 +1,6 @@
 
 from fastapi.testclient import TestClient
-from backend.app.main import app
+from app.main import app
 
 client = TestClient(app)
 
@@ -13,7 +13,7 @@ def test_root_endpoint():
 
     assert data["system"] == "NoExiF"
     assert data["status"] == "operational"
-    assert data["version"] == "0.1.0"
+    assert data["version"] == "0.2.0"
 
 def test_health_endpoint():
     response = client.get("/health")

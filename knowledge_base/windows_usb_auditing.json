@@ -1,0 +1,60 @@
+{
+  "document_id": "MS-WIN-USB-AUDIT-001",
+  "title": "Windows auditing relevant to USB device and file activity",
+  "publisher": "Microsoft Learn",
+  "version_or_review": "Reviewed 2026-12-10; verify against the target Windows build and current Microsoft documentation",
+  "topic": ["Windows", "USB", "PnP", "Security auditing", "Removable storage"],
+  "source_urls": [
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-pnp-activity",
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-removable-storage",
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-file-system",
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4660",
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663",
+    "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4664",
+    "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration"
+  ],
+  "chunks": [
+    {
+      "chunk_id": "usb-pnp-6416",
+      "text": "Audit PnP Activity concerns Plug and Play detection of external devices. Microsoft lists Security event 6416 as 'A new external device was recognized by the System'. Related PnP events include 6419 (request to disable a device), 6420 (device disabled), 6421 (request to enable), 6422 (device enabled), 6423 (installation forbidden by policy), and 6424 (installation allowed after previously being forbidden). A PnP event supports that Windows detected or handled a device; by itself it does not prove that files were copied to or from that device, identify the files transferred, or prove who physically used it. Confirm the relevant audit policy, event log availability, event details, and corroborating evidence.",
+      "source_urls": ["https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-pnp-activity"],
+      "applicability": "Windows systems where the relevant PnP auditing policy and logs are available"
+    },
+    {
+      "chunk_id": "usb-removable-audit",
+      "text": "Microsoft's Audit Removable Storage policy can generate Security audit events for access to file-system objects on removable storage. Microsoft lists events 4656 (handle requested), 4658 (handle closed), and 4663 (attempt to access an object). Whether useful events exist depends on the policy being configured and enabled at the relevant time, the log being retained, and the actual event contents. Do not assume historical auditing was enabled merely because the policy can be enabled now. These events can help investigate access to objects on removable media, but interpret the access type, object path, account, process, time, and device context; do not automatically equate a single access event with a completed bulk file transfer.",
+      "source_urls": ["https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-removable-storage", "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration"],
+      "applicability": "Windows systems with Audit Removable Storage configured and relevant Security logs retained"
+    },
+    {
+      "chunk_id": "event-4663",
+      "text": "Security event ID 4663 is described by Microsoft as 'An attempt was made to access an object'. It indicates that an access right was used on an object; it is generated only when the object's SACL contains the required ACE for the specific access right. It is not a universal record of every file operation on every Windows machine. Review Object Name, Accesses/access mask, Subject account, Process Name, Handle ID, time, and surrounding events. A 4663 event alone must not be described as proof that a particular file was successfully copied to a USB device unless the event fields and independent corroboration support that conclusion.",
+      "source_urls": ["https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663", "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-file-system"],
+      "applicability": "Windows Security logs; generation depends on relevant SACL and audit configuration"
+    },
+    {
+      "chunk_id": "event-4660",
+      "text": "Security event ID 4660 means 'An object was deleted'. Microsoft notes that the event does not contain the deleted object's name; it contains a Handle ID that may be correlated with other events such as 4663. It is not a folder-creation event and should not be described as evidence of file copying. Microsoft states that the event is generated only if Delete auditing is set in the object's SACL.",
+      "source_urls": ["https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4660"],
+      "applicability": "Windows Security logs; requires Delete auditing in the object's SACL"
+    },
+    {
+      "chunk_id": "event-4664",
+      "text": "Security event ID 4664 means 'An attempt was made to create a hard link'. Microsoft describes it as generated when an NTFS hard link was successfully created. It is not a folder-creation event and is not a generic USB file-copy event.",
+      "source_urls": ["https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4664"],
+      "applicability": "Windows Security logs; NTFS hard-link activity"
+    },
+    {
+      "chunk_id": "audit-policy-prerequisites",
+      "text": "Windows object-access auditing is configuration-dependent. For Audit File System, Microsoft explains that events are generated for objects with configured SACLs matching the requested access and account; default file-system SACLs do not generate these audit events. Audit Removable Storage is a separate policy that can audit access to file-system objects on removable storage. Before drawing a negative conclusion from missing events, establish whether the relevant audit policy and SACLs were configured during the period, whether logs were enabled and retained, and whether collection is complete. Absence of an event is not proof that the activity did not occur.",
+      "source_urls": ["https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-file-system", "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-removable-storage"],
+      "applicability": "All Windows investigations relying on Security audit events"
+    },
+    {
+      "chunk_id": "usb-inference-boundaries",
+      "text": "For a suspected USB data exfiltration investigation, separate these propositions: (1) a removable device was detected or attached; (2) a user or process accessed a source file; (3) a user or process accessed or wrote a destination file on removable storage; (4) a transfer completed; and (5) a particular person intentionally performed it. Different artefacts support different propositions. Device-enumeration evidence alone supports device presence, not file transfer. File access evidence alone may not prove destination or completion. Attribution requires correlation and consideration of shared accounts, unattended sessions, automation, process context, time synchronisation, and alternative explanations. State the confidence and limitations of each inference; seek independent corroboration.",
+      "source_urls": ["https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-pnp-activity", "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-removable-storage", "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663"],
+      "applicability": "Analytical guidance derived from the scope and limitations described in the cited Microsoft documentation"
+    }
+  ]
+}

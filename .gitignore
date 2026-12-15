@@ -1,27 +1,68 @@
 
-# Python
+# ==============================
+# PYTHON
+# ==============================
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==============================
+# ENVIRONMENT & SECRETS
+# ==============================
 .env
 .env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
 
+# ==============================
 # IDE
+# ==============================
 .vscode/
 .idea/
 
-# Databases and logs
+# ==============================
+# NODE / REACT / VITE
+# ==============================
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.cache/
+**/.vite/
+
+# Keep package manifests and lockfiles tracked
+!package.json
+!package-lock.json
+
+# ==============================
+# DATABASES & LOGS
+# ==============================
 *.db
+*.sqlite
 *.sqlite3
 *.log
 
-# Evidence - NEVER upload actual investigation evidence
+# ==============================
+# FORENSIC EVIDENCE
+# ==============================
 evidence/
 case_data/
 evidence_vault/
+cases/
+forensic_evidence/
 
-# Large AI models and datasets
+# ==============================
+# AI MODELS & DATASETS
+# ==============================
 *.pt
 *.pth
 *.onnx
@@ -30,7 +71,18 @@ evidence_vault/
 datasets/
 ai_models/checkpoints/
 
-# Temporary files
+# ==============================
+# TEMPORARY FILES
+# ==============================
 temp/
 tmp/
 cache/
+*.tmp
+*.bak
+
+# ==============================
+# OPERATING SYSTEM
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,28 @@
+{
+  "document_id": "NIST-SP800-86-PRESERVATION-001",
+  "title": "Forensic collection, preservation and chain of custody principles",
+  "publisher": "National Institute of Standards and Technology (NIST)",
+  "version_or_review": "Based on NIST SP 800-86; published 2006. Confirm current organisational policy and legal requirements before use.",
+  "topic": ["Evidence preservation", "Acquisition", "Integrity", "Chain of custody"],
+  "source_urls": ["https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-86.pdf"],
+  "chunks": [
+    {
+      "chunk_id": "nist-collection-plan",
+      "text": "NIST SP 800-86 describes a standardised collection process: identify potential data sources, develop a plan to acquire data, acquire the data, and verify its integrity. Prioritise sources by likely value, volatility, and effort. Decide whether evidence must be preserved for possible legal or internal disciplinary proceedings, and follow a defined chain of custody where applicable. Document the collection process and tools used so another analyst can understand and potentially repeat the work.",
+      "source_urls": ["https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-86.pdf"],
+      "applicability": "General guidance; adapt to the incident, system, organisational policy and applicable law"
+    },
+    {
+      "chunk_id": "nist-chain-custody",
+      "text": "NIST SP 800-86 discusses documenting each person who had physical custody of evidence, the actions performed and their times, secure storage when evidence is not in use, making a copy for examination, and verifying the integrity of original and copied evidence. Maintain a contemporaneous activity log including tools used. A hash comparison can support integrity verification between acquisitions or copies; it does not by itself prove who created the evidence, whether the source was truthful, or whether collection was complete.",
+      "source_urls": ["https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-86.pdf"],
+      "applicability": "General digital-forensics handling guidance; apply approved procedures and validated tools"
+    },
+    {
+      "chunk_id": "nist-volatile-data",
+      "text": "NIST SP 800-86 notes the need to consider volatile operating-system data and prioritise collection based on volatility and evidential value. Do not issue a blanket instruction to power off or disconnect a system. The appropriate containment and preservation decision depends on the incident, live threats, encryption state, volatile evidence, business impact, and the organisation's incident-response authority. Escalate to the incident lead and follow the approved response plan before disruptive actions.",
+      "source_urls": ["https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-86.pdf"],
+      "applicability": "General guidance; operational decisions require case-specific assessment"
+    }
+  ]
+}

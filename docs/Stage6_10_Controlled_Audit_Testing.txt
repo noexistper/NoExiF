@@ -1,0 +1,29 @@
+NoExiF Stage 6.10 — Controlled Live Audit Testing
+
+Purpose
+Run an end-to-end audit write, independent verification, tamper-detection,
+and exact-restoration test without touching the user's live TrustAnchor.
+
+Safety boundary
+- Uses a disposable temporary directory by default.
+- Creates a synthetic transaction record only.
+- Does not connect to Base Sepolia or any other blockchain.
+- Does not read, write, or initialise %LOCALAPPDATA%\NoExiF\TrustAnchor.
+- Does not use a real wallet, checkpoint, transaction hash, or private key.
+- The temporary workspace is removed after a successful default run.
+
+Run from the NoExiF project root (Windows PowerShell):
+  python .\scripts\run_stage6_10_audit_test.py
+
+The script passes only if the signed baseline verifies, the synthetic write
+advances the signed head, a modified audit event is rejected with
+EVENT_HASH_MISMATCH, and restoring the exact original registry bytes verifies.
+
+To retain artifacts for inspection, provide a new or empty directory:
+  python .\scripts\run_stage6_10_audit_test.py --workspace .\stage6_10_test_workspace
+
+Do not point --workspace at the live TrustAnchor or a directory containing
+existing data. The script refuses non-empty workspaces.
+
+This stage tests the local audit-trust subsystem. It does not submit or verify
+an on-chain transaction and does not constitute a live blockchain network test.

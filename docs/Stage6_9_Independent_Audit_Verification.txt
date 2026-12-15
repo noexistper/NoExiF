@@ -1,0 +1,34 @@
+NoExiF Stage 6.9 - Independent Blockchain Audit Verification
+
+Purpose
+-------
+Provides a standalone, read-only verifier for the blockchain transaction audit
+registry, signed audit head, active public key, and complete key-rotation
+authorisation chain.
+
+Windows PowerShell (from the NoExiF project root)
+--------------------------------------------------
+$anchor = "$env:LOCALAPPDATA\NoExiF\TrustAnchor"
+python .\scripts\verify_blockchain_audit.py --anchor-root $anchor
+
+To save a JSON report (the report file is the only file written):
+python .\scripts\verify_blockchain_audit.py --anchor-root $anchor --output .\reports\blockchain-audit-verification.json
+
+Exit codes
+----------
+0 = all verification checks passed
+2 = verification failed or required trust material is missing
+
+Safety properties
+-----------------
+- Reads public key material, keyring, signed audit head and transaction registry.
+- Does not load, decrypt, export, or require the private signing key.
+- Does not initialise, repair, rotate, restore, or mutate trust data.
+- Historical signatures are checked against the authorised rotation chain.
+- A JSON report may be written only to the explicitly supplied --output path.
+- Missing, malformed, or unauthorised trust material fails closed.
+
+The verifier is independent of the application UI, but uses the project's
+cryptographic and registry verification primitives. It is not an external
+third-party attestation and does not prove that a pre-anchor legacy history
+was never truncated.

@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from backend.app.case_manager import record_audit_event
+from app.case_manager import record_audit_event
 
 
 def generate_final_report(

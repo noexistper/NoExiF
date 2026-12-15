@@ -1,0 +1,11 @@
+{
+  "contract": "NoExiFAuditAnchor",
+  "network": "Base Sepolia",
+  "chainId": "84532",
+  "address": "0xa5Ef4D93760bcA5948e7cd0E47960a6bf5bE71f3",
+  "deployer": "0x4C68B808606aC29813Cd807C616a1AAab2A98C9D",
+  "transactionHash": "0xa2a390eda9afad219db304d89280b0e1cbe9ff7d5a43d6b7b9e1cefc2dd30b57",
+  "deploymentBlock": 70343657,
+  "gasUsed": "271067",
+  "deployedAt": "2026-12-11T12:03:28.473Z"
+}

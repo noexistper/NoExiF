@@ -1,0 +1,25 @@
+NoExiF Stage 6.13 — Audit Status API Contract & Privacy Validation
+
+Purpose
+Validate the read-only blockchain audit trust status endpoint as a stable
+contract between the backend lifecycle verifier and the administration UI.
+
+Scope
+- Confirm GET /trust-anchor/blockchain-audit/status is registered.
+- Confirm the endpoint returns the lifecycle status contract unchanged.
+- Confirm blocked/unavailable results preserve the fail-closed write decision.
+- Confirm private signing-key material is not exposed in the response shape.
+
+Safety
+These tests use synthetic in-memory payloads and monkeypatching. They do not
+open the user's TrustAnchor, read or decrypt DPAPI material, create keys,
+modify the transaction registry, or contact a blockchain network.
+
+Validation
+Run from the NoExiF project root in PowerShell:
+  $env:PYTHONPATH = "$PWD\backend"
+  python -m pytest -v tests/test_blockchain_audit_status_api_contract.py
+
+This is a targeted contract test. Run the full suite separately before closing
+the stage. A successful contract test does not replace the dashboard runtime
+smoke test.

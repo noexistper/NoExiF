@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 from fastapi.testclient import TestClient
 
-from backend.app.main import app
-from backend.app.routers import cases as cases_router
+from app.main import app
+from app.routers import cases as cases_router
 
 
 client = TestClient(app)

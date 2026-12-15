@@ -11,6 +11,13 @@ from backend.evidence.evidence_manager import (
     acquire_evidence,
 )
 
+from backend.evidence.evidence_manager import (
+    acquire_evidence,
+    calculate_sha256,
+    load_evidence_registry,
+    save_evidence_registry,
+    verify_evidence_integrity,
+)
 
 def test_calculate_sha256(tmp_path):
     evidence_file = tmp_path / "sample.txt"
@@ -161,3 +168,75 @@ def test_evidence_acquisition_audit_event(tmp_path):
         acquisition_events[0]["details"]["evidence_id"]
         == result["evidence_id"]
     )
+
+
+def test_verify_evidence_integrity_success(tmp_path):
+    from backend.app.case_manager import create_case
+
+    case = create_case("Integrity Test Case", cases_dir=tmp_path)
+
+    source_file = tmp_path / "original.txt"
+    source_file.write_text("Original forensic evidence", encoding="utf-8")
+
+    evidence = acquire_evidence(
+        case_dir=Path(case["case_path"]),
+        source_path=source_file,
+    )
+
+    result = verify_evidence_integrity(
+        case_dir=Path(case["case_path"]),
+        evidence_id=evidence["evidence_id"],
+    )
+
+    assert result["status"] == "VERIFIED"
+    assert result["original_sha256"] == evidence["sha256"]
+    assert result["calculated_sha256"] == evidence["sha256"]
+
+
+def test_verify_evidence_integrity_detects_modification(tmp_path):
+    from backend.app.case_manager import create_case
+
+    case = create_case("Modified Evidence Test", cases_dir=tmp_path)
+
+    source_file = tmp_path / "original.txt"
+    source_file.write_text("Original forensic evidence", encoding="utf-8")
+
+    evidence = acquire_evidence(
+        case_dir=Path(case["case_path"]),
+        source_path=source_file,
+    )
+
+    stored_file = Path(evidence["stored_path"])
+    stored_file.write_text("Modified forensic evidence", encoding="utf-8")
+
+    result = verify_evidence_integrity(
+        case_dir=Path(case["case_path"]),
+        evidence_id=evidence["evidence_id"],
+    )
+
+    assert result["status"] == "MODIFIED"
+    assert result["original_sha256"] != result["calculated_sha256"]
+
+
+def test_verify_evidence_integrity_detects_missing_file(tmp_path):
+    from backend.app.case_manager import create_case
+
+    case = create_case("Missing Evidence Test", cases_dir=tmp_path)
+
+    source_file = tmp_path / "original.txt"
+    source_file.write_text("Original forensic evidence", encoding="utf-8")
+
+    evidence = acquire_evidence(
+        case_dir=Path(case["case_path"]),
+        source_path=source_file,
+    )
+
+    Path(evidence["stored_path"]).unlink()
+
+    result = verify_evidence_integrity(
+        case_dir=Path(case["case_path"]),
+        evidence_id=evidence["evidence_id"],
+    )
+
+    assert result["status"] == "MISSING"
+    assert result["calculated_sha256"] is None

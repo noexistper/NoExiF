@@ -1,0 +1,40 @@
+NoExiF Stage 6.11 — Audit Trust Lifecycle Integration
+
+Purpose
+- Verify the signed blockchain audit trust bundle when the FastAPI application starts.
+- Expose a fresh read-only lifecycle status endpoint for the dashboard/client.
+- Report HEALTHY, BLOCKED, or UNAVAILABLE and fail closed in the reported
+  sensitive_blockchain_writes_allowed decision.
+
+Changed files
+- backend/app/blockchain_audit_lifecycle.py (new)
+- backend/app/main.py
+- backend/app/routers/trust_anchor.py
+- tests/test_blockchain_audit_lifecycle.py (new)
+
+API
+GET /trust-anchor/blockchain-audit/status
+
+The endpoint recomputes the public-key-only verification report. It does not
+create files, initialise a baseline, rotate keys, recover an anchor, or access
+private key material.
+
+Startup behaviour
+The API stores the read-only result in app.state.blockchain_audit_status.
+A missing/unavailable/invalid trust bundle does not prevent unrelated forensic
+API startup. Blockchain registry writes remain protected by the existing
+fail-closed registry guard, which verifies the signed audit head and chain
+before each write. This integration does not weaken or bypass that guard.
+
+Status meanings
+- HEALTHY: current independent verification passed.
+- BLOCKED: verification completed but the trust bundle is invalid.
+- UNAVAILABLE: verification could not be completed; sensitive writes are not
+  reported as allowed.
+
+Validation
+- Lifecycle and independent-verifier tests: 9 passed in the development
+  environment.
+- Python compile check passed.
+- Windows DPAPI-dependent registry tests were not run in this environment;
+  run the full suite on the user's Windows machine.
